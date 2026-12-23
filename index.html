@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script>(function(){function fmt(a){if(a instanceof Error)return a.message;if(typeof a==="object"&&a!==null){try{return JSON.stringify(a)}catch(e){return String(a)}}return String(a)}function send(t,m,l){try{parent.postMessage({__stc:1,type:t,msg:m,line:l},"*")}catch(e){}}["log","info","warn","error"].forEach(function(m){var o=console[m];console[m]=function(){send(m,Array.prototype.map.call(arguments,fmt).join(" "));if(o)o.apply(console,arguments)}});window.addEventListener("error",function(e){send("error",e.message,e.lineno)});window.addEventListener("unhandledrejection",function(e){send("error","Promise: "+fmt(e.reason))});})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1e293b">
+<title>Учёт инструмента</title>
+<style>
+:root{--p:#2563eb;--bg:#f1f5f9;--c:#fff;--t:#0f172a;--m:#64748b;--b:#e2e8f0;--d:#ef4444;--s:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--t);padding-bottom:85px}
+header{background:#1e293b;color:#fff;padding:12px 14px;position:sticky;top:0;z-index:10;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.h-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+header h1{font-size:16px}
+.u-badge{font-size:11px;color:#93c5fd;margin-top:2px;cursor:pointer;display:inline-block}
+.h-btns{display:flex;gap:5px}
+.t-btn{border:none;padding:7px 9px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;color:#fff;white-space:nowrap}
+.b-sync{background:#3b82f6;transition:all .2s}
+.b-sync.dirty{background:#f97316;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.b-log{background:#6366f1}
+.b-exp{background:#10b981}
+.b-adm{background:#475569}
+.b-adm.on{background:#f59e0b;color:#0f172a}
+.search-box{margin-top:9px;position:relative}
+.search-box input{width:100%;padding:8px 30px 8px 11px;border-radius:8px;border:none;font-size:14px;background:#334155;color:#fff}
+.search-box input::placeholder{color:#94a3b8}
+.clr-search{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;display:none}
+.status-bar{background:#dbeafe;color:#1e40af;font-size:12px;text-align:center;padding:5px;font-weight:600;display:none}
+.status-bar.on{display:block}
+.wrap{padding:12px;max-width:600px;margin:0 auto}
+.g-card{background:var(--c);border-radius:12px;margin-bottom:14px;border:1px solid var(--b);overflow:hidden}
+.g-head{background:#e2e8f0;padding:11px 15px;font-weight:700;font-size:15px;display:flex;justify-content:space-between}
+.sub{border-top:1px solid var(--b)}
+.sub-head{padding:11px 15px;background:#f8fafc;font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.badge{background:var(--p);color:#fff;font-size:12px;padding:2px 8px;border-radius:10px}
+.badge.empty{background:#cbd5e1;color:#475569}
+.list{padding:8px 12px}
+.empty{padding:8px 4px;font-size:13px;color:var(--m);font-style:italic}
+.card{border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:10px;background:#fff}
+.card:last-child{margin-bottom:0}
+.c-top{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.thumb{width:54px;height:54px;border-radius:8px;object-fit:cover;background:#f1f5f9;border:1px solid var(--b);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:10px;text-align:center;cursor:pointer}
+.c-title{flex:1;font-weight:600;font-size:14px;word-break:break-word}
+.del{background:none;border:none;color:var(--d);font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
+.s-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:#f8fafc;padding:7px;border-radius:8px;border:1px solid var(--b);margin-bottom:8px;text-align:center}
+.s-box label,.u-box label{font-size:11px;color:var(--m);display:block;margin-bottom:3px;font-weight:600}
+.cnt{display:flex;align-items:center;justify-content:center;gap:3px}
+.cnt button{width:26px;height:26px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer}
+.cnt input{width:38px;text-align:center;border:1px solid #cbd5e1;border-radius:6px;padding:2px 0;font-size:13px;font-weight:600}
+.rem{font-size:16px;font-weight:700;color:var(--s);line-height:26px}
+.rem.zero{color:var(--d)}
+.u-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.u-box input{width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px}
+.fab{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--p);color:#fff;border:none;padding:14px 22px;border-radius:30px;font-size:15px;font-weight:600;box-shadow:0 4px 12px rgba(37,99,235,.4);cursor:pointer;width:calc(100% - 32px);max-width:400px;z-index:20;display:none}
+.fab.on{display:block}
+.ov{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:50;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.mod{background:#fff;width:100%;max-width:500px;border-radius:18px 18px 0 0;padding:18px;max-height:88vh;overflow-y:auto}
+.mod h2{font-size:17px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.fg{margin-bottom:11px}
+.fg label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.fg select,.fg input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px}
+.prev{width:76px;height:76px;border-radius:8px;object-fit:cover;margin-top:6px;border:1px solid #cbd5e1;display:none}
+.acts{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;padding:12px;border-radius:9px;font-size:15px;font-weight:600;border:none;cursor:pointer}
+.b-no{background:#e2e8f0;color:#334155}
+.b-ok{background:var(--p);color:#fff}
+.hide{display:none}
+.log-row{padding:9px 0;border-bottom:1px solid var(--b);font-size:13px}
+.log-row:last-child{border-bottom:none}
+.log-meta{font-size:11px;color:var(--m);margin-bottom:2px}
+.log-user{font-weight:700;color:var(--p)}
+.view{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99;align-items:center;justify-content:center;padding:16px}
+.view.on{display:flex}
+.view img{max-width:100%;max-height:90vh;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="h-top">
+    <div><h1>Инструмент режущий</h1><div class="u-badge" id="user-btn">👤 Указать имя</div></div>
+    <div class="h-btns">
+      <button type="button" class="t-btn b-sync" id="sync-btn">🔄</button>
+      <button type="button" class="t-btn b-log" id="log-btn">📜</button>
+      <button type="button" class="t-btn b-exp" id="exp-btn">📊</button>
+      <button type="button" class="t-btn b-adm" id="adm-btn">🔒</button>
+    </div>
+  </div>
+  <div class="search-box">
+    <input type="text" id="q" placeholder="🔍 Поиск инструмента по названию...">
+    <button type="button" class="clr-search" id="clr-q">&times;</button>
+  </div>
+</header>
+<div class="status-bar" id="st-bar">Синхронизация...</div>
+<div class="wrap" id="app"></div>
+<button type="button" class="fab" id="open">+ Новый инструмент</button>
+<div class="ov" id="mod">
+  <div class="mod">
+    <h2>Новый инструмент</h2>
+    <div class="fg"><label>Группа станков</label><select id="g-sel"></select></div>
+    <div class="fg"><label>Подгруппа</label><select id="s-sel"></select></div>
+    <div class="fg"><label>Наименование инструмента</label><input type="text" id="t-name" placeholder="Например: Фреза D12"></div>
+    <div class="fg"><label>В наличии (шт.)</label><input type="number" id="t-iss" value="1" min="0"></div>
+    <div class="fg"><label>Фото инструмента</label><input type="file" id="t-pic" accept="image/*"><img id="prev" class="prev"></div>
+    <div class="acts">
+      <button type="button" class="btn b-no" id="no">Отмена</button>
+      <button type="button" class="btn b-ok" id="ok">Сохранить</button>
+    </div>
+  </div>
+</div>
+<div class="ov" id="log-mod">
+  <div class="mod">
+    <h2><span>История операций</span><button type="button" class="del" id="close-log">&times;</button></h2>
+    <div id="log-list"></div>
+  </div>
+</div>
+<div class="view" id="view" onclick="this.classList.remove('on')"><img id="v-img"></div>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycby3vcndgLg5bqDUtFGEOjNy8DIbYpDNf9jh--JTc4m4eQFijmtPPzemy0wyRbN-l7hmeA/exec';
+
+const groups = [
+  { id: 'u', t: 'Универсальные станки', s: [
+    { id: 'u1', t: 'Токарные станки' },
+    { id: 'u2', t: 'Сверловочные' },
+    { id: 'u3', t: 'Фрезерные' }
+  ]},
+  { id: 'c', t: 'ЧПУ станки', s: [
+    { id: 'c1', t: 'Токарный ЧПУ' },
+    { id: 'c2', t: 'Токарный ЧПУ с осью Y' },
+    { id: 'c3', t: 'HAAS' }
+  ]}
+];
+
+let items = [];
+let logs = [];
+let pic = '';
+let query = '';
+let currentVer = '0';
+let userName = (function(){ try { return localStorage.getItem('ct_user') || ''; } catch(e) { return ''; } })();
+let adminPin = (function(){ try { return sessionStorage.getItem('adm_pin') || ''; } catch(e) { return ''; } })();
+
+function askUserName(force) {
+  if (!userName || force) {
+    const name = prompt('Введите ваше Имя и Фамилию (для журнала операций):', userName);
+    if (name && name.trim()) {
+      userName = name.trim();
+      try { localStorage.setItem('ct_user', userName); } catch(e) {}
+    } else if (!userName) {
+      userName = 'Сотрудник';
+    }
+  }
+  document.getElementById('user-btn').textContent = '👤 ' + userName + ' ✎';
+}
+
+function setStatus(txt) {
+  const b = document.getElementById('st-bar');
+  if (txt) { b.textContent = txt; b.classList.add('on'); }
+  else { b.classList.remove('on'); }
+}
+
+function setDirty(isDirty) {
+  const btn = document.getElementById('sync-btn');
+  btn.classList.toggle('dirty', isDirty);
+  btn.textContent = isDirty ? '🔄 Есть изменения!' : '🔄';
+}
+
+function updateRoleUI() {
+  const isAdm = Boolean(adminPin);
+  document.getElementById('open').classList.toggle('on', isAdm);
+  const btn = document.getElementById('adm-btn');
+  btn.textContent = isAdm ? '🔓 Админ' : '🔒';
+  btn.classList.toggle('on', isAdm);
+}
+
+async function fetchItems() {
+  setStatus('Загрузка данных...');
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+    items = data.items || [];
+    logs = data.logs || [];
+    currentVer = data.lastUpd || '0';
+    setDirty(false);
+    draw();
+  } catch (e) {
+    alert('Ошибка загрузки данных. Проверьте интернет.');
+  }
+  setStatus('');
+}
+
+setInterval(async function() {
+  if (document.hidden) return;
+  try {
+    const res = await fetch(API_URL + '?action=ping');
+    const data = await res.json();
+    if (data.lastUpd && data.lastUpd !== currentVer) {
+      setDirty(true);
+    }
+  } catch (e) {}
+}, 15000);
+
+async function sendAction(payload) {
+  setStatus('Сохранение в таблицу...');
+  try {
+    payload.pin = adminPin;
+    payload.user = userName;
+    await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const ping = await fetch(API_URL + '?action=ping').then(r => r.json());
+    if (ping.lastUpd) currentVer = ping.lastUpd;
+  } catch (e) {
+    alert('Ошибка отправки данных.');
+  }
+  setStatus('');
+}
+
+document.getElementById('t-pic').onchange = function(e) {
+  const f = e.target.files[0];
+  if (!f) { pic = ''; return; }
+  const r = new FileReader();
+  r.onload = function(ev) {
+    const im = new Image();
+    im.onload = function() {
+      const c = document.createElement('canvas');
+      const m = 420;
+      let w = im.width, h = im.height;
+      if (w > h && w > m) { h *= m / w; w = m; }
+      else if (h > m) { w *= m / h; h = m; }
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(im, 0, 0, w, h);
+      pic = c.toDataURL('image/jpeg', 0.72);
+      const p = document.getElementById('prev');
+      p.src = pic; p.style.display = 'block';
+    };
+    im.src = ev.target.result;
+  };
+  r.readAsDataURL(f);
+};
+
+function draw() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  const qLow = query.toLowerCase();
+  const isAdm = Boolean(adminPin);
+  let totalFound = 0;
+
+  groups.forEach(function(g) {
+    const gc = document.createElement('div');
+    gc.className = 'g-card';
+    let groupMatches = 0;
+    const subWrap = document.createElement('div');
+
+    g.s.forEach(function(sub) {
+      const filtered = items.filter(function(it) {
+        return it.g === g.t && it.s === sub.t && (!qLow || it.n.toLowerCase().indexOf(qLow) !== -1);
+      });
+
+      if (qLow && filtered.length === 0) return;
+      groupMatches += filtered.length;
+      totalFound += filtered.length;
+
+      const sd = document.createElement('div');
+      sd.className = 'sub';
+      const sh = document.createElement('div');
+      sh.className = 'sub-head';
+      sh.innerHTML = '<span>' + sub.t + '</span><span class="' + (filtered.length ? 'badge' : 'badge empty') + '">' + filtered.length + '</span>';
+
+      const lst = document.createElement('div');
+      lst.className = 'list';
+      sh.onclick = function() { lst.classList.toggle('hide'); };
+
+      if (!filtered.length) {
+        lst.innerHTML = '<div class="empty">Список пуст</div>';
+      } else {
+        filtered.forEach(function(it) {
+          const iss = Number(it.iss) || 0;
+          const ret = Number(it.ret) || 0;
+          const rem = iss - ret;
+
+          const c = document.createElement('div');
+          c.className = 'card';
+          const th = it.pic ? '<img src="' + it.pic + '" class="thumb">' : '<div class="thumb">Нет фото</div>';
+          const delBtn = isAdm ? '<button type="button" class="del">&times;</button>' : '';
+          const minusIss = isAdm ? '<button type="button" class="im">−</button>' : '';
+          const minusRet = isAdm ? '<button type="button" class="rm">−</button>' : '';
+
+          c.innerHTML =
+            '<div class="c-top">' + th + '<div class="c-title">' + it.n + '</div>' + delBtn + '</div>' +
+            '<div class="s-grid">' +
+              '<div class="s-box"><label>Есть (шт)</label><div class="cnt">' + minusIss + '<input type="number" class="ii" value="' + iss + '" ' + (isAdm ? '' : 'readonly') + '><button type="button" class="ip">+</button></div></div>' +
+              '<div class="s-box"><label>Сломали</label><div class="cnt">' + minusRet + '<input type="number" class="ri" value="' + ret + '" ' + (isAdm ? '' : 'readonly') + '><button type="button" class="rp">+</button></div></div>' +
+              '<div class="s-box"><label>Остаток</label><div class="rem ' + (rem <= 0 ? 'zero' : '') + '">' + rem + '</div></div>' +
+            '</div>' +
+            '<div class="u-grid">' +
+              '<div class="u-box"><label>Часы наработки</label><input type="text" class="wt" placeholder="Напр: 14 ч" value="' + (it.wt || '') + '"></div>' +
+              '<div class="u-box"><label>Деталей (шт.)</label><input type="text" class="pc" placeholder="Напр: 120" value="' + (it.pc || '') + '"></div>' +
+            '</div>';
+          if (it.pic) {
+            c.querySelector('.thumb').onclick = function() {
+              document.getElementById('v-img').src = it.pic;
+              document.getElementById('view').classList.add('on');
+            };
+          }
+          if (isAdm) {
+            c.querySelector('.del').onclick = async function() {
+              if (!confirm('Удалить «' + it.n + '» из базы?')) return;
+              items = items.filter(function(x) { return x.id !== it.id; });
+              draw();
+              await sendAction({ action: 'delete', id: it.id });
+              fetchItems();
+            };
+          }
+
+          function saveChange(logMsg) {
+            draw();
+            sendAction({ action: 'update', id: it.id, iss: it.iss, ret: it.ret, wt: it.wt, pc: it.pc, logText: logMsg });
+          }
+
+          c.querySelector('.ip').onclick = function() {
+            it.iss = (Number(it.iss) || 0) + 1;
+            saveChange('Прибавил наличие (+1 -> стало ' + it.iss + ')');
+          };
+          c.querySelector('.rp').onclick = function() {
+            it.ret = (Number(it.ret) || 0) + 1;
+            saveChange('Отметил поломку (+1 -> всего ' + it.ret + ')');
+          };
+
+          if (isAdm) {
+            c.querySelector('.im').onclick = function() {
+              it.iss = Math.max(0, (Number(it.iss) || 0) - 1);
+              saveChange('Админ: убавил наличие (-> ' + it.iss + ')');
+            };
+            c.querySelector('.rm').onclick = function() {
+              it.ret = Math.max(0, (Number(it.ret) || 0) - 1);
+              saveChange('Админ: убавил сломанные (-> ' + it.ret + ')');
+            };
+            c.querySelector('.ii').onchange = function(e) {
+              it.iss = Math.max(0, parseInt(e.target.value) || 0);
+              saveChange('Админ: изменил наличие на ' + it.iss);
+            };
+            c.querySelector('.ri').onchange = function(e) {
+              it.ret = Math.max(0, parseInt(e.target.value) || 0);
+              saveChange('Админ: изменил сломанные на ' + it.ret);
+            };
+          }
+
+          c.querySelector('.wt').onchange = function(e) {
+            it.wt = e.target.value;
+            saveChange('Указал наработку: ' + (it.wt || 'очищено'));
+          };
+          c.querySelector('.pc').onchange = function(e) {
+            it.pc = e.target.value;
+            saveChange('Указал деталей: ' + (it.pc || 'очищено'));
+          };
+
+          lst.appendChild(c);
+        });
+      }
+      sd.appendChild(sh); sd.appendChild(lst); subWrap.appendChild(sd);
+    });
+
+    if (qLow && groupMatches === 0) return;
+    gc.innerHTML = '<div class="g-head"><span>' + g.t + '</span><span style="font-size:12px;color:#475569">Позиций: ' + groupMatches + '</span></div>';
+    gc.appendChild(subWrap);
+    app.appendChild(gc);
+  });
+
+  if (qLow && totalFound === 0) {
+    app.innerHTML = '<div class="empty" style="text-align:center;padding:30px">Ничего не найдено</div>';
+  }
+}
+
+document.getElementById('user-btn').onclick = function() { askUserName(true); };
+
+document.getElementById('log-btn').onclick = async function() {
+  await fetchItems();
+  const box = document.getElementById('log-list');
+  if (!logs.length) {
+    box.innerHTML = '<div class="empty">История операций пока пуста</div>';
+  } else {
+    box.innerHTML = logs.map(function(l) {
+      return '<div class="log-row"><div class="log-meta">' + l.dt + ' • <span class="log-user">' + l.u + '</span> (' + l.s + ')</div><div><b>' + l.n + '</b>: ' + l.act + '</div></div>';
+    }).join('');
+  }
+  document.getElementById('log-mod').classList.add('on');
+};
+document.getElementById('close-log').onclick = function() { document.getElementById('log-mod').classList.remove('on'); };
+document.getElementById('log-mod').onclick = function(e) { if (e.target.id === 'log-mod') document.getElementById('log-mod').classList.remove('on'); };
+
+document.getElementById('adm-btn').onclick = async function() {
+  if (adminPin) {
+    if (confirm('Выйти из режима администратора?')) {
+      adminPin = '';
+      try { sessionStorage.removeItem('adm_pin'); } catch(e) {}
+      updateRoleUI(); draw();
+    }
+    return;
+  }
+  const pin = prompt('Введите ПИН-код администратора:');
+  if (!pin) return;
+  setStatus('Проверка ПИН-кода...');
+  try {
+    const res = await fetch(API_URL + '?action=checkPin&pin=' + encodeURIComponent(pin));
+    const data = await res.json();
+    if (data.ok) {
+      adminPin = pin;
+      try { sessionStorage.setItem('adm_pin', pin); } catch(e) {}
+      updateRoleUI(); draw();
+    } else {
+      alert('Неверный ПИН-код');
+    }
+  } catch (e) { alert('Ошибка соединения'); }
+  setStatus('');
+};
+
+document.getElementById('sync-btn').onclick = fetchItems;
+
+document.getElementById('q').oninput = function(e) {
+  query = e.target.value.trim();
+  document.getElementById('clr-q').style.display = query ? 'block' : 'none';
+  draw();
+};
+document.getElementById('clr-q').onclick = function() {
+  query = ''; document.getElementById('q').value = ''; this.style.display = 'none'; draw();
+};
+
+document.getElementById('exp-btn').onclick = function() {
+  let rows = [['Группа', 'Подгруппа', 'Наименование', 'В наличии', 'Сломано', 'Остаток', 'Часы наработки', 'Деталей (шт)']];
+  items.forEach(function(it) {
+    const iss = Number(it.iss) || 0, ret = Number(it.ret) || 0;
+    rows.push(['"' + it.g + '"', '"' + it.s + '"', '"' + it.n.replace(/"/g, '""') + '"', iss, ret, iss - ret, '"' + (it.wt || '') + '"', '"' + (it.pc || '') + '"']);
+  });
+  if (rows.length === 1) return alert('Список пуст');
+  const csv = '\uFEFF' + rows.map(function(r) { return r.join(';'); }).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'instrument_' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(link); link.click(); document.body.removeChild(link);
+};
+
+function updSub() {
+  const g = groups.find(function(x) { return x.t === document.getElementById('g-sel').value; });
+  document.getElementById('s-sel').innerHTML = g.s.map(function(x) { return '<option value="' + x.t + '">' + x.t + '</option>'; }).join('');
+}
+
+document.getElementById('open').onclick = function() {
+  document.getElementById('g-sel').innerHTML = groups.map(function(x) { return '<option value="' + x.t + '">' + x.t + '</option>'; }).join('');
+  updSub();
+  document.getElementById('t-name').value = ''; document.getElementById('t-iss').value = '1';
+  document.getElementById('t-pic').value = ''; document.getElementById('prev').style.display = 'none'; pic = '';
+  document.getElementById('mod').classList.add('on');
+};
+
+document.getElementById('no').onclick = function() { document.getElementById('mod').classList.remove('on'); };
+document.getElementById('g-sel').onchange = updSub;
+document.getElementById('mod').onclick = function(e) { if (e.target.id === 'mod') document.getElementById('mod').classList.remove('on'); };
+
+document.getElementById('ok').onclick = async function() {
+  const n = document.getElementById('t-name').value.trim();
+  if (!n) return alert('Введите название');
+  const newItem = {
+    id: 'id_' + Date.now(),
+    g: document.getElementById('g-sel').value,
+    s: document.getElementById('s-sel').value,
+    n: n,
+    iss: parseInt(document.getElementById('t-iss').value) || 0,
+    ret: 0, wt: '', pc: '', pic: pic
+  };
+  document.getElementById('mod').classList.remove('on');
+  items.push(newItem);
+  draw();
+  await sendAction({ action: 'add', ...newItem });
+  fetchItems();
+};
+
+askUserName(false);
+updateRoleUI();
+fetchItems();
+</script>
+</body>
+</html>
