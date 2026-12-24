@@ -429,44 +429,63 @@ function draw() {
     app.innerHTML = '<div class="empty" style="text-align:center;padding:30px">Ничего не найдено</div>';
   }
 }
-      document.getElementById('stat-btn').onclick = async function() {
-  await fetchItems();
-  let totIss = 0, totRet = 0;
-  items.forEach(function(it) { totIss += (Number(it.iss) || 0); totRet += (Number(it.ret) || 0); });
-  let rIznos = 0, rDurak = 0, rKach = 0;
-  const byUser = {};
+   function ensureModals() {
+  if (!document.getElementById('brk-mod')) {
+    const d = document.createElement('div');
+    d.id = 'brk-mod'; d.className = 'ov';
+    d.innerHTML = '<div class="mod"><h2><span>Укажите причину поломки</span><button type="button" class="del" id="close-brk">&times;</button></h2><p id="brk-tool-name" style="font-size:13px;color:#475569;margin-bottom:8px"></p><div class="r-list"><button type="button" class="r-btn" data-reason="Износ">⚙️ Износ</button><button type="button" class="r-btn" data-reason="Сам дурак">🤦‍♂️ Сам дурак</button><button type="button" class="r-btn" data-reason="Низкое качество инструмента">👎 Низкое качество инструмента</button></div></div>';
+    document.body.appendChild(d);
+  }
+  if (!document.getElementById('stat-mod')) {
+    const d = document.createElement('div');
+    d.id = 'stat-mod'; d.className = 'ov';
+    d.innerHTML = '<div class="mod"><h2><span>📈 Сводка для администратора</span><button type="button" class="del" id="close-stat">&times;</button></h2><div id="stat-body"></div></div>';
+    document.body.appendChild(d);
+  }
+}
+ensureModals();
 
-  logs.forEach(function(l) {
-    if (l.act && l.act.indexOf('Причина:') !== -1) {
-      if (l.act.indexOf('Износ') !== -1) rIznos++;
-      if (l.act.indexOf('Сам дурак') !== -1) rDurak++;
-      if (l.act.indexOf('Низкое качество') !== -1) rKach++;
-      const u = l.u || 'Неизвестный';
-      if (!byUser[u]) byUser[u] = { tot: 0, durak: 0 };
-      byUser[u].tot++;
-      if (l.act.indexOf('Сам дурак') !== -1) byUser[u].durak++;
-    }
-  });
+const statBtn = document.getElementById('stat-btn');
+if (statBtn) {
+  statBtn.onclick = async function() {
+    await fetchItems();
+    let totIss = 0, totRet = 0;
+    items.forEach(function(it) { totIss += (Number(it.iss) || 0); totRet += (Number(it.ret) || 0); });
+    let rIznos = 0, rDurak = 0, rKach = 0;
+    const byUser = {};
 
-  let userRows = Object.keys(byUser).map(function(u) {
-    return '<div class="stat-row"><span>👤 <b>' + u + '</b></span><span>Всего: <b>' + byUser[u].tot + '</b> (сам дурак: <b style="color:#ef4444">' + byUser[u].durak + '</b>)</span></div>';
-  }).join('');
-  if (!userRows) userRows = '<div class="empty">Пока нет записей о поломках</div>';
+    logs.forEach(function(l) {
+      if (l.act && l.act.indexOf('Причина:') !== -1) {
+        if (l.act.indexOf('Износ') !== -1) rIznos++;
+        if (l.act.indexOf('Сам дурак') !== -1) rDurak++;
+        if (l.act.indexOf('Низкое качество') !== -1) rKach++;
+        const u = l.u || 'Неизвестный';
+        if (!byUser[u]) byUser[u] = { tot: 0, durak: 0 };
+        byUser[u].tot++;
+        if (l.act.indexOf('Сам дурак') !== -1) byUser[u].durak++;
+      }
+    });
 
-  document.getElementById('stat-body').innerHTML =
-    '<div class="stat-grid">' +
-      '<div class="stat-card"><div class="stat-num">' + totIss + '</div><div class="stat-lbl">Всего было</div></div>' +
-      '<div class="stat-card"><div class="stat-num" style="color:#16a34a">' + (totIss - totRet) + '</div><div class="stat-lbl">В работе</div></div>' +
-      '<div class="stat-card"><div class="stat-num" style="color:#ef4444">' + totRet + '</div><div class="stat-lbl">Сломано</div></div>' +
-    '</div>' +
-    '<div class="stat-sec">Причины поломок (по журналу):</div>' +
-    '<div class="stat-row"><span>⚙️ Износ</span><b>' + rIznos + ' шт.</b></div>' +
-    '<div class="stat-row"><span>🤦‍♂️ Сам дурак</span><b style="color:#ef4444">' + rDurak + ' шт.</b></div>' +
-    '<div class="stat-row"><span>👎 Низкое качество</span><b>' + rKach + ' шт.</b></div>' +
-    '<div class="stat-sec">Статистика по сотрудникам:</div>' + userRows;
+    let userRows = Object.keys(byUser).map(function(u) {
+      return '<div class="stat-row"><span>👤 <b>' + u + '</b></span><span>Всего: <b>' + byUser[u].tot + '</b> (сам дурак: <b style="color:#ef4444">' + byUser[u].durak + '</b>)</span></div>';
+    }).join('');
+    if (!userRows) userRows = '<div class="empty">Пока нет записей о поломках</div>';
 
-  document.getElementById('stat-mod').classList.add('on');
-};
+    document.getElementById('stat-body').innerHTML =
+      '<div class="stat-grid">' +
+        '<div class="stat-card"><div class="stat-num">' + totIss + '</div><div class="stat-lbl">Всего было</div></div>' +
+        '<div class="stat-card"><div class="stat-num" style="color:#16a34a">' + (totIss - totRet) + '</div><div class="stat-lbl">В работе</div></div>' +
+        '<div class="stat-card"><div class="stat-num" style="color:#ef4444">' + totRet + '</div><div class="stat-lbl">Сломано</div></div>' +
+      '</div>' +
+      '<div class="stat-sec">Причины поломок (по журналу):</div>' +
+      '<div class="stat-row"><span>⚙️ Износ</span><b>' + rIznos + ' шт.</b></div>' +
+      '<div class="stat-row"><span>🤦‍♂️ Сам дурак</span><b style="color:#ef4444">' + rDurak + ' шт.</b></div>' +
+      '<div class="stat-row"><span>👎 Низкое качество</span><b>' + rKach + ' шт.</b></div>' +
+      '<div class="stat-sec">Статистика по сотрудникам:</div>' + userRows;
+
+    document.getElementById('stat-mod').classList.add('on');
+  };
+}
 document.getElementById('close-stat').onclick = function() { document.getElementById('stat-mod').classList.remove('on'); };
 document.getElementById('stat-mod').onclick = function(e) { if (e.target.id === 'stat-mod') document.getElementById('stat-mod').classList.remove('on'); };
 
@@ -484,7 +503,7 @@ document.querySelectorAll('.r-btn').forEach(function(btn) {
 });
 document.getElementById('close-brk').onclick = function() { document.getElementById('brk-mod').classList.remove('on'); };
 document.getElementById('brk-mod').onclick = function(e) { if (e.target.id === 'brk-mod') document.getElementById('brk-mod').classList.remove('on'); };
-    document.getElementById('low-btn').onclick = function() { onlyLow = !onlyLow; this.classList.toggle('on', onlyLow); draw(); };
+   document.getElementById('low-btn').onclick = function() { onlyLow = !onlyLow; this.classList.toggle('on', onlyLow); draw(); };
 document.getElementById('user-btn').onclick = function() { askUserName(true); };
 
 document.getElementById('log-btn').onclick = async function() {
@@ -604,4 +623,3 @@ fetchItems();
 </script>
 </body>
 </html>
-
