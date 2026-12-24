@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<script>(function(){function fmt(a){if(a instanceof Error)return a.message;if(typeof a==="object"&&a!==null){try{return JSON.stringify(a)}catch(e){return String(a)}}return String(a)}function send(t,m,l){try{parent.postMessage({__stc:1,type:t,msg:m,line:l},"*")}catch(e){}}["log","info","warn","error"].forEach(function(m){var o=console[m];console[m]=function(){send(m,Array.prototype.map.call(arguments,fmt).join(" "));if(o)o.apply(console,arguments)}});window.addEventListener("error",function(e){send("error",e.message,e.lineno)});window.addEventListener("unhandledrejection",function(e){send("error","Promise: "+fmt(e.reason))});})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#1e293b">
@@ -23,10 +22,13 @@ header h1{font-size:16px}
 .b-exp{background:#10b981}
 .b-adm{background:#475569}
 .b-adm.on{background:#f59e0b;color:#0f172a}
-.search-box{margin-top:9px;position:relative}
+.filter-bar{display:flex;gap:6px;margin-top:9px}
+.search-box{flex:1;position:relative}
 .search-box input{width:100%;padding:8px 30px 8px 11px;border-radius:8px;border:none;font-size:14px;background:#334155;color:#fff}
 .search-box input::placeholder{color:#94a3b8}
 .clr-search{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;display:none}
+.low-btn{background:#334155;color:#cbd5e1;border:none;padding:0 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.low-btn.on{background:#ef4444;color:#fff}
 .status-bar{background:#dbeafe;color:#1e40af;font-size:12px;text-align:center;padding:5px;font-weight:600;display:none}
 .status-bar.on{display:block}
 .wrap{padding:12px;max-width:600px;margin:0 auto}
@@ -42,7 +44,11 @@ header h1{font-size:16px}
 .card:last-child{margin-bottom:0}
 .c-top{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
 .thumb{width:54px;height:54px;border-radius:8px;object-fit:cover;background:#f1f5f9;border:1px solid var(--b);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:10px;text-align:center;cursor:pointer}
-.c-title{flex:1;font-weight:600;font-size:14px;word-break:break-word}
+.c-info{flex:1;min-width:0}
+.c-title{font-weight:600;font-size:14px;word-break:break-word}
+.c-com{font-size:12px;color:#475569;background:#f1f5f9;padding:4px 7px;border-radius:6px;margin-top:4px;word-break:break-word}
+.c-acts{display:flex;gap:4px;align-items:center}
+.edit-btn{background:none;border:none;font-size:16px;cursor:pointer;padding:2px 4px}
 .del{background:none;border:none;color:var(--d);font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
 .s-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:#f8fafc;padding:7px;border-radius:8px;border:1px solid var(--b);margin-bottom:8px;text-align:center}
 .s-box label,.u-box label{font-size:11px;color:var(--m);display:block;margin-bottom:3px;font-weight:600}
@@ -53,6 +59,7 @@ header h1{font-size:16px}
 .rem.zero{color:var(--d)}
 .u-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .u-box input{width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px}
+.rst-btn{margin-top:8px;width:100%;padding:6px;background:#f1f5f9;border:1px dashed #94a3b8;border-radius:6px;font-size:12px;color:#334155;font-weight:600;cursor:pointer}
 .fab{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--p);color:#fff;border:none;padding:14px 22px;border-radius:30px;font-size:15px;font-weight:600;box-shadow:0 4px 12px rgba(37,99,235,.4);cursor:pointer;width:calc(100% - 32px);max-width:400px;z-index:20;display:none}
 .fab.on{display:block}
 .ov{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:50;align-items:flex-end;justify-content:center}
@@ -61,12 +68,16 @@ header h1{font-size:16px}
 .mod h2{font-size:17px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
 .fg{margin-bottom:11px}
 .fg label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
-.fg select,.fg input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px}
+.fg select,.fg input,.fg textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;font-family:inherit}
+.fg textarea{resize:vertical;min-height:64px}
 .prev{width:76px;height:76px;border-radius:8px;object-fit:cover;margin-top:6px;border:1px solid #cbd5e1;display:none}
 .acts{display:flex;gap:10px;margin-top:16px}
 .btn{flex:1;padding:12px;border-radius:9px;font-size:15px;font-weight:600;border:none;cursor:pointer}
 .b-no{background:#e2e8f0;color:#334155}
 .b-ok{background:var(--p);color:#fff}
+.r-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.r-btn{width:100%;padding:13px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+.r-btn:active{background:#e2e8f0}
 .hide{display:none}
 .log-row{padding:9px 0;border-bottom:1px solid var(--b);font-size:13px}
 .log-row:last-child{border-bottom:none}
@@ -88,9 +99,12 @@ header h1{font-size:16px}
       <button type="button" class="t-btn b-adm" id="adm-btn">🔒</button>
     </div>
   </div>
-  <div class="search-box">
-    <input type="text" id="q" placeholder="🔍 Поиск инструмента по названию...">
-    <button type="button" class="clr-search" id="clr-q">&times;</button>
+  <div class="filter-bar">
+    <div class="search-box">
+      <input type="text" id="q" placeholder="🔍 Поиск...">
+      <button type="button" class="clr-search" id="clr-q">&times;</button>
+    </div>
+    <button type="button" class="low-btn" id="low-btn">⚠️ Мало</button>
   </div>
 </header>
 <div class="status-bar" id="st-bar">Синхронизация...</div>
@@ -98,15 +112,29 @@ header h1{font-size:16px}
 <button type="button" class="fab" id="open">+ Новый инструмент</button>
 <div class="ov" id="mod">
   <div class="mod">
-    <h2>Новый инструмент</h2>
-    <div class="fg"><label>Группа станков</label><select id="g-sel"></select></div>
-    <div class="fg"><label>Подгруппа</label><select id="s-sel"></select></div>
+    <h2 id="mod-title">Новый инструмент</h2>
+    <div id="grp-fields">
+      <div class="fg"><label>Группа станков</label><select id="g-sel"></select></div>
+      <div class="fg"><label>Подгруппа</label><select id="s-sel"></select></div>
+    </div>
     <div class="fg"><label>Наименование инструмента</label><input type="text" id="t-name" placeholder="Например: Фреза D12"></div>
-    <div class="fg"><label>В наличии (шт.)</label><input type="number" id="t-iss" value="1" min="0"></div>
+    <div class="fg"><label>Комментарий</label><textarea id="t-com" placeholder="Режимы, пластины, примечание..."></textarea></div>
+    <div class="fg" id="iss-field"><label>В наличии (шт.)</label><input type="number" id="t-iss" value="1" min="0"></div>
     <div class="fg"><label>Фото инструмента</label><input type="file" id="t-pic" accept="image/*"><img id="prev" class="prev"></div>
     <div class="acts">
       <button type="button" class="btn b-no" id="no">Отмена</button>
       <button type="button" class="btn b-ok" id="ok">Сохранить</button>
+    </div>
+  </div>
+</div>
+<div class="ov" id="brk-mod">
+  <div class="mod">
+    <h2><span>Укажите причину поломки</span><button type="button" class="del" id="close-brk">&times;</button></h2>
+    <p id="brk-tool-name" style="font-size:13px;color:#475569;margin-bottom:8px"></p>
+    <div class="r-list">
+      <button type="button" class="r-btn" data-reason="Износ">⚙️ Износ</button>
+      <button type="button" class="r-btn" data-reason="Сам дурак">🤦‍♂️ Сам дурак</button>
+      <button type="button" class="r-btn" data-reason="Низкое качество инструмента">👎 Низкое качество инструмента</button>
     </div>
   </div>
 </div>
@@ -136,7 +164,11 @@ const groups = [
 let items = [];
 let logs = [];
 let pic = '';
+let picChanged = false;
+let editingId = null;
+let breakingItem = null;
 let query = '';
+let onlyLow = false;
 let currentVer = '0';
 let userName = (function(){ try { return localStorage.getItem('ct_user') || ''; } catch(e) { return ''; } })();
 let adminPin = (function(){ try { return sessionStorage.getItem('adm_pin') || ''; } catch(e) { return ''; } })();
@@ -217,7 +249,7 @@ async function sendAction(payload) {
 
 document.getElementById('t-pic').onchange = function(e) {
   const f = e.target.files[0];
-  if (!f) { pic = ''; return; }
+  if (!f) { pic = ''; picChanged = true; return; }
   const r = new FileReader();
   r.onload = function(ev) {
     const im = new Image();
@@ -230,6 +262,7 @@ document.getElementById('t-pic').onchange = function(e) {
       c.width = w; c.height = h;
       c.getContext('2d').drawImage(im, 0, 0, w, h);
       pic = c.toDataURL('image/jpeg', 0.72);
+      picChanged = true;
       const p = document.getElementById('prev');
       p.src = pic; p.style.display = 'block';
     };
@@ -243,6 +276,7 @@ function draw() {
   app.innerHTML = '';
   const qLow = query.toLowerCase();
   const isAdm = Boolean(adminPin);
+  const isFiltering = Boolean(qLow || onlyLow);
   let totalFound = 0;
 
   groups.forEach(function(g) {
@@ -253,10 +287,17 @@ function draw() {
 
     g.s.forEach(function(sub) {
       const filtered = items.filter(function(it) {
-        return it.g === g.t && it.s === sub.t && (!qLow || it.n.toLowerCase().indexOf(qLow) !== -1);
+        if (it.g !== g.t || it.s !== sub.t) return false;
+        const rem = (Number(it.iss) || 0) - (Number(it.ret) || 0);
+        if (onlyLow && rem > 1) return false;
+        if (qLow) {
+          const matchText = it.n.toLowerCase().indexOf(qLow) !== -1 || (it.com && it.com.toLowerCase().indexOf(qLow) !== -1);
+          if (!matchText) return false;
+        }
+        return true;
       });
 
-      if (qLow && filtered.length === 0) return;
+      if (isFiltering && filtered.length === 0) return;
       groupMatches += filtered.length;
       totalFound += filtered.length;
 
@@ -281,12 +322,14 @@ function draw() {
           const c = document.createElement('div');
           c.className = 'card';
           const th = it.pic ? '<img src="' + it.pic + '" class="thumb">' : '<div class="thumb">Нет фото</div>';
-          const delBtn = isAdm ? '<button type="button" class="del">&times;</button>' : '';
+          const admActs = isAdm ? '<div class="c-acts"><button type="button" class="edit-btn" title="Редактировать">✏️</button><button type="button" class="del" title="Удалить">&times;</button></div>' : '';
           const minusIss = isAdm ? '<button type="button" class="im">−</button>' : '';
           const minusRet = isAdm ? '<button type="button" class="rm">−</button>' : '';
+          const comHtml = it.com ? '<div class="c-com">💬 ' + it.com + '</div>' : '';
+          const rstHtml = isAdm ? '<button type="button" class="rst-btn">🔄 Новый цикл (сбросить наработку)</button>' : '';
 
           c.innerHTML =
-            '<div class="c-top">' + th + '<div class="c-title">' + it.n + '</div>' + delBtn + '</div>' +
+            '<div class="c-top">' + th + '<div class="c-info"><div class="c-title">' + it.n + '</div>' + comHtml + '</div>' + admActs + '</div>' +
             '<div class="s-grid">' +
               '<div class="s-box"><label>Есть (шт)</label><div class="cnt">' + minusIss + '<input type="number" class="ii" value="' + iss + '" ' + (isAdm ? '' : 'readonly') + '><button type="button" class="ip">+</button></div></div>' +
               '<div class="s-box"><label>Сломали</label><div class="cnt">' + minusRet + '<input type="number" class="ri" value="' + ret + '" ' + (isAdm ? '' : 'readonly') + '><button type="button" class="rp">+</button></div></div>' +
@@ -295,20 +338,11 @@ function draw() {
             '<div class="u-grid">' +
               '<div class="u-box"><label>Часы наработки</label><input type="text" class="wt" placeholder="Напр: 14 ч" value="' + (it.wt || '') + '"></div>' +
               '<div class="u-box"><label>Деталей (шт.)</label><input type="text" class="pc" placeholder="Напр: 120" value="' + (it.pc || '') + '"></div>' +
-            '</div>';
+            '</div>' + rstHtml;
           if (it.pic) {
             c.querySelector('.thumb').onclick = function() {
               document.getElementById('v-img').src = it.pic;
               document.getElementById('view').classList.add('on');
-            };
-          }
-          if (isAdm) {
-            c.querySelector('.del').onclick = async function() {
-              if (!confirm('Удалить «' + it.n + '» из базы?')) return;
-              items = items.filter(function(x) { return x.id !== it.id; });
-              draw();
-              await sendAction({ action: 'delete', id: it.id });
-              fetchItems();
             };
           }
 
@@ -317,16 +351,35 @@ function draw() {
             sendAction({ action: 'update', id: it.id, iss: it.iss, ret: it.ret, wt: it.wt, pc: it.pc, logText: logMsg });
           }
 
-          c.querySelector('.ip').onclick = function() {
-            it.iss = (Number(it.iss) || 0) + 1;
-            saveChange('Прибавил наличие (+1 -> стало ' + it.iss + ')');
-          };
-          c.querySelector('.rp').onclick = function() {
-            it.ret = (Number(it.ret) || 0) + 1;
-            saveChange('Отметил поломку (+1 -> всего ' + it.ret + ')');
-          };
-
           if (isAdm) {
+            c.querySelector('.edit-btn').onclick = function() {
+              editingId = it.id;
+              pic = it.pic || '';
+              picChanged = false;
+              document.getElementById('mod-title').textContent = 'Редактировать инструмент';
+              document.getElementById('grp-fields').style.display = 'none';
+              document.getElementById('iss-field').style.display = 'none';
+              document.getElementById('t-name').value = it.n;
+              document.getElementById('t-com').value = it.com || '';
+              document.getElementById('t-pic').value = '';
+              const p = document.getElementById('prev');
+              if (it.pic) { p.src = it.pic; p.style.display = 'block'; } else { p.style.display = 'none'; }
+              document.getElementById('mod').classList.add('on');
+            };
+            c.querySelector('.del').onclick = async function() {
+              if (!confirm('Удалить «' + it.n + '» из базы?')) return;
+              items = items.filter(function(x) { return x.id !== it.id; });
+              draw();
+              await sendAction({ action: 'delete', id: it.id });
+              fetchItems();
+            };
+            c.querySelector('.rst-btn').onclick = function() {
+              if (!confirm('Обнулить часы и детали для нового цикла?')) return;
+              const oldStat = (it.wt || '0') + ' / ' + (it.pc || '0') + ' изд.';
+              it.wt = '';
+              it.pc = '';
+              saveChange('Новый цикл (прошлый результат: ' + oldStat + ')');
+            };
             c.querySelector('.im').onclick = function() {
               it.iss = Math.max(0, (Number(it.iss) || 0) - 1);
               saveChange('Админ: убавил наличие (-> ' + it.iss + ')');
@@ -345,6 +398,16 @@ function draw() {
             };
           }
 
+          c.querySelector('.ip').onclick = function() {
+            it.iss = (Number(it.iss) || 0) + 1;
+            saveChange('Прибавил наличие (+1 -> стало ' + it.iss + ')');
+          };
+          c.querySelector('.rp').onclick = function() {
+            breakingItem = it;
+            document.getElementById('brk-tool-name').textContent = it.n;
+            document.getElementById('brk-mod').classList.add('on');
+          };
+
           c.querySelector('.wt').onchange = function(e) {
             it.wt = e.target.value;
             saveChange('Указал наработку: ' + (it.wt || 'очищено'));
@@ -360,16 +423,37 @@ function draw() {
       sd.appendChild(sh); sd.appendChild(lst); subWrap.appendChild(sd);
     });
 
-    if (qLow && groupMatches === 0) return;
+    if (isFiltering && groupMatches === 0) return;
     gc.innerHTML = '<div class="g-head"><span>' + g.t + '</span><span style="font-size:12px;color:#475569">Позиций: ' + groupMatches + '</span></div>';
     gc.appendChild(subWrap);
     app.appendChild(gc);
   });
 
-  if (qLow && totalFound === 0) {
+  if (isFiltering && totalFound === 0) {
     app.innerHTML = '<div class="empty" style="text-align:center;padding:30px">Ничего не найдено</div>';
   }
 }
+
+document.querySelectorAll('.r-btn').forEach(function(btn) {
+  btn.onclick = function() {
+    if (!breakingItem) return;
+    const reason = this.getAttribute('data-reason');
+    breakingItem.ret = (Number(breakingItem.ret) || 0) + 1;
+    const target = breakingItem;
+    breakingItem = null;
+    document.getElementById('brk-mod').classList.remove('on');
+    draw();
+    sendAction({ action: 'update', id: target.id, iss: target.iss, ret: target.ret, wt: target.wt, pc: target.pc, logText: 'Сломали (+1 -> ' + target.ret + '). Причина: ' + reason });
+  };
+});
+document.getElementById('close-brk').onclick = function() { document.getElementById('brk-mod').classList.remove('on'); };
+document.getElementById('brk-mod').onclick = function(e) { if (e.target.id === 'brk-mod') document.getElementById('brk-mod').classList.remove('on'); };
+
+document.getElementById('low-btn').onclick = function() {
+  onlyLow = !onlyLow;
+  this.classList.toggle('on', onlyLow);
+  draw();
+};
 
 document.getElementById('user-btn').onclick = function() { askUserName(true); };
 
@@ -387,7 +471,6 @@ document.getElementById('log-btn').onclick = async function() {
 };
 document.getElementById('close-log').onclick = function() { document.getElementById('log-mod').classList.remove('on'); };
 document.getElementById('log-mod').onclick = function(e) { if (e.target.id === 'log-mod') document.getElementById('log-mod').classList.remove('on'); };
-
 document.getElementById('adm-btn').onclick = async function() {
   if (adminPin) {
     if (confirm('Выйти из режима администратора?')) {
@@ -426,10 +509,10 @@ document.getElementById('clr-q').onclick = function() {
 };
 
 document.getElementById('exp-btn').onclick = function() {
-  let rows = [['Группа', 'Подгруппа', 'Наименование', 'В наличии', 'Сломано', 'Остаток', 'Часы наработки', 'Деталей (шт)']];
+  let rows = [['Группа', 'Подгруппа', 'Наименование', 'Комментарий', 'В наличии', 'Сломано', 'Остаток', 'Часы наработки', 'Деталей (шт)']];
   items.forEach(function(it) {
     const iss = Number(it.iss) || 0, ret = Number(it.ret) || 0;
-    rows.push(['"' + it.g + '"', '"' + it.s + '"', '"' + it.n.replace(/"/g, '""') + '"', iss, ret, iss - ret, '"' + (it.wt || '') + '"', '"' + (it.pc || '') + '"']);
+    rows.push(['"' + it.g + '"', '"' + it.s + '"', '"' + it.n.replace(/"/g, '""') + '"', '"' + (it.com || '').replace(/"/g, '""') + '"', iss, ret, iss - ret, '"' + (it.wt || '') + '"', '"' + (it.pc || '') + '"']);
   });
   if (rows.length === 1) return alert('Список пуст');
   const csv = '\uFEFF' + rows.map(function(r) { return r.join(';'); }).join('\r\n');
@@ -446,10 +529,17 @@ function updSub() {
 }
 
 document.getElementById('open').onclick = function() {
+  editingId = null; pic = ''; picChanged = false;
+  document.getElementById('mod-title').textContent = 'Новый инструмент';
+  document.getElementById('grp-fields').style.display = 'block';
+  document.getElementById('iss-field').style.display = 'block';
   document.getElementById('g-sel').innerHTML = groups.map(function(x) { return '<option value="' + x.t + '">' + x.t + '</option>'; }).join('');
   updSub();
-  document.getElementById('t-name').value = ''; document.getElementById('t-iss').value = '1';
-  document.getElementById('t-pic').value = ''; document.getElementById('prev').style.display = 'none'; pic = '';
+  document.getElementById('t-name').value = '';
+  document.getElementById('t-com').value = '';
+  document.getElementById('t-iss').value = '1';
+  document.getElementById('t-pic').value = '';
+  document.getElementById('prev').style.display = 'none';
   document.getElementById('mod').classList.add('on');
 };
 
@@ -459,16 +549,32 @@ document.getElementById('mod').onclick = function(e) { if (e.target.id === 'mod'
 
 document.getElementById('ok').onclick = async function() {
   const n = document.getElementById('t-name').value.trim();
+  const com = document.getElementById('t-com').value.trim();
   if (!n) return alert('Введите название');
+  document.getElementById('mod').classList.remove('on');
+
+  if (editingId) {
+    const it = items.find(function(x) { return x.id === editingId; });
+    if (it) {
+      it.n = n; it.com = com;
+      if (picChanged) it.pic = pic;
+      draw();
+      const payload = { action: 'edit', id: editingId, n: n, com: com };
+      if (picChanged) payload.pic = pic;
+      await sendAction(payload);
+      fetchItems();
+    }
+    return;
+  }
+
   const newItem = {
     id: 'id_' + Date.now(),
     g: document.getElementById('g-sel').value,
     s: document.getElementById('s-sel').value,
-    n: n,
+    n: n, com: com,
     iss: parseInt(document.getElementById('t-iss').value) || 0,
     ret: 0, wt: '', pc: '', pic: pic
   };
-  document.getElementById('mod').classList.remove('on');
   items.push(newItem);
   draw();
   await sendAction({ action: 'add', ...newItem });
