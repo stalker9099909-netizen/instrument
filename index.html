@@ -353,9 +353,7 @@ function draw() {
 
           if (isAdm) {
             c.querySelector('.edit-btn').onclick = function() {
-              editingId = it.id;
-              pic = it.pic || '';
-              picChanged = false;
+              editingId = it.id; pic = it.pic || ''; picChanged = false;
               document.getElementById('mod-title').textContent = 'Редактировать инструмент';
               document.getElementById('grp-fields').style.display = 'none';
               document.getElementById('iss-field').style.display = 'none';
@@ -376,8 +374,7 @@ function draw() {
             c.querySelector('.rst-btn').onclick = function() {
               if (!confirm('Обнулить часы и детали для нового цикла?')) return;
               const oldStat = (it.wt || '0') + ' / ' + (it.pc || '0') + ' изд.';
-              it.wt = '';
-              it.pc = '';
+              it.wt = ''; it.pc = '';
               saveChange('Новый цикл (прошлый результат: ' + oldStat + ')');
             };
             c.querySelector('.im').onclick = function() {
@@ -407,7 +404,6 @@ function draw() {
             document.getElementById('brk-tool-name').textContent = it.n;
             document.getElementById('brk-mod').classList.add('on');
           };
-
           c.querySelector('.wt').onchange = function(e) {
             it.wt = e.target.value;
             saveChange('Указал наработку: ' + (it.wt || 'очищено'));
@@ -433,6 +429,46 @@ function draw() {
     app.innerHTML = '<div class="empty" style="text-align:center;padding:30px">Ничего не найдено</div>';
   }
 }
+      document.getElementById('stat-btn').onclick = async function() {
+  await fetchItems();
+  let totIss = 0, totRet = 0;
+  items.forEach(function(it) { totIss += (Number(it.iss) || 0); totRet += (Number(it.ret) || 0); });
+  let rIznos = 0, rDurak = 0, rKach = 0;
+  const byUser = {};
+
+  logs.forEach(function(l) {
+    if (l.act && l.act.indexOf('Причина:') !== -1) {
+      if (l.act.indexOf('Износ') !== -1) rIznos++;
+      if (l.act.indexOf('Сам дурак') !== -1) rDurak++;
+      if (l.act.indexOf('Низкое качество') !== -1) rKach++;
+      const u = l.u || 'Неизвестный';
+      if (!byUser[u]) byUser[u] = { tot: 0, durak: 0 };
+      byUser[u].tot++;
+      if (l.act.indexOf('Сам дурак') !== -1) byUser[u].durak++;
+    }
+  });
+
+  let userRows = Object.keys(byUser).map(function(u) {
+    return '<div class="stat-row"><span>👤 <b>' + u + '</b></span><span>Всего: <b>' + byUser[u].tot + '</b> (сам дурак: <b style="color:#ef4444">' + byUser[u].durak + '</b>)</span></div>';
+  }).join('');
+  if (!userRows) userRows = '<div class="empty">Пока нет записей о поломках</div>';
+
+  document.getElementById('stat-body').innerHTML =
+    '<div class="stat-grid">' +
+      '<div class="stat-card"><div class="stat-num">' + totIss + '</div><div class="stat-lbl">Всего было</div></div>' +
+      '<div class="stat-card"><div class="stat-num" style="color:#16a34a">' + (totIss - totRet) + '</div><div class="stat-lbl">В работе</div></div>' +
+      '<div class="stat-card"><div class="stat-num" style="color:#ef4444">' + totRet + '</div><div class="stat-lbl">Сломано</div></div>' +
+    '</div>' +
+    '<div class="stat-sec">Причины поломок (по журналу):</div>' +
+    '<div class="stat-row"><span>⚙️ Износ</span><b>' + rIznos + ' шт.</b></div>' +
+    '<div class="stat-row"><span>🤦‍♂️ Сам дурак</span><b style="color:#ef4444">' + rDurak + ' шт.</b></div>' +
+    '<div class="stat-row"><span>👎 Низкое качество</span><b>' + rKach + ' шт.</b></div>' +
+    '<div class="stat-sec">Статистика по сотрудникам:</div>' + userRows;
+
+  document.getElementById('stat-mod').classList.add('on');
+};
+document.getElementById('close-stat').onclick = function() { document.getElementById('stat-mod').classList.remove('on'); };
+document.getElementById('stat-mod').onclick = function(e) { if (e.target.id === 'stat-mod') document.getElementById('stat-mod').classList.remove('on'); };
 
 document.querySelectorAll('.r-btn').forEach(function(btn) {
   btn.onclick = function() {
@@ -448,34 +484,24 @@ document.querySelectorAll('.r-btn').forEach(function(btn) {
 });
 document.getElementById('close-brk').onclick = function() { document.getElementById('brk-mod').classList.remove('on'); };
 document.getElementById('brk-mod').onclick = function(e) { if (e.target.id === 'brk-mod') document.getElementById('brk-mod').classList.remove('on'); };
-
-document.getElementById('low-btn').onclick = function() {
-  onlyLow = !onlyLow;
-  this.classList.toggle('on', onlyLow);
-  draw();
-};
-
+    document.getElementById('low-btn').onclick = function() { onlyLow = !onlyLow; this.classList.toggle('on', onlyLow); draw(); };
 document.getElementById('user-btn').onclick = function() { askUserName(true); };
 
 document.getElementById('log-btn').onclick = async function() {
   await fetchItems();
   const box = document.getElementById('log-list');
-  if (!logs.length) {
-    box.innerHTML = '<div class="empty">История операций пока пуста</div>';
-  } else {
-    box.innerHTML = logs.map(function(l) {
-      return '<div class="log-row"><div class="log-meta">' + l.dt + ' • <span class="log-user">' + l.u + '</span> (' + l.s + ')</div><div><b>' + l.n + '</b>: ' + l.act + '</div></div>';
-    }).join('');
-  }
+  box.innerHTML = !logs.length ? '<div class="empty">История операций пока пуста</div>' : logs.map(function(l) {
+    return '<div class="log-row"><div class="log-meta">' + l.dt + ' • <span class="log-user">' + l.u + '</span> (' + l.s + ')</div><div><b>' + l.n + '</b>: ' + l.act + '</div></div>';
+  }).join('');
   document.getElementById('log-mod').classList.add('on');
 };
 document.getElementById('close-log').onclick = function() { document.getElementById('log-mod').classList.remove('on'); };
 document.getElementById('log-mod').onclick = function(e) { if (e.target.id === 'log-mod') document.getElementById('log-mod').classList.remove('on'); };
+
 document.getElementById('adm-btn').onclick = async function() {
   if (adminPin) {
     if (confirm('Выйти из режима администратора?')) {
-      adminPin = '';
-      try { sessionStorage.removeItem('adm_pin'); } catch(e) {}
+      adminPin = ''; try { sessionStorage.removeItem('adm_pin'); } catch(e) {}
       updateRoleUI(); draw();
     }
     return;
@@ -486,27 +512,15 @@ document.getElementById('adm-btn').onclick = async function() {
   try {
     const res = await fetch(API_URL + '?action=checkPin&pin=' + encodeURIComponent(pin));
     const data = await res.json();
-    if (data.ok) {
-      adminPin = pin;
-      try { sessionStorage.setItem('adm_pin', pin); } catch(e) {}
-      updateRoleUI(); draw();
-    } else {
-      alert('Неверный ПИН-код');
-    }
+    if (data.ok) { adminPin = pin; try { sessionStorage.setItem('adm_pin', pin); } catch(e) {} updateRoleUI(); draw(); }
+    else { alert('Неверный ПИН-код'); }
   } catch (e) { alert('Ошибка соединения'); }
   setStatus('');
 };
 
 document.getElementById('sync-btn').onclick = fetchItems;
-
-document.getElementById('q').oninput = function(e) {
-  query = e.target.value.trim();
-  document.getElementById('clr-q').style.display = query ? 'block' : 'none';
-  draw();
-};
-document.getElementById('clr-q').onclick = function() {
-  query = ''; document.getElementById('q').value = ''; this.style.display = 'none'; draw();
-};
+document.getElementById('q').oninput = function(e) { query = e.target.value.trim(); document.getElementById('clr-q').style.display = query ? 'block' : 'none'; draw(); };
+document.getElementById('clr-q').onclick = function() { query = ''; document.getElementById('q').value = ''; this.style.display = 'none'; draw(); };
 
 document.getElementById('exp-btn').onclick = function() {
   let rows = [['Группа', 'Подгруппа', 'Наименование', 'Комментарий', 'В наличии', 'Сломано', 'Остаток', 'Часы наработки', 'Деталей (шт)']];
@@ -523,9 +537,18 @@ document.getElementById('exp-btn').onclick = function() {
   document.body.appendChild(link); link.click(); document.body.removeChild(link);
 };
 
+function fillSelect(sel, list) {
+  sel.innerHTML = '';
+  list.forEach(function(item) {
+    const opt = document.createElement('option');
+    opt.value = item.t; opt.textContent = item.t;
+    sel.appendChild(opt);
+  });
+}
+
 function updSub() {
   const g = groups.find(function(x) { return x.t === document.getElementById('g-sel').value; });
-  document.getElementById('s-sel').innerHTML = g.s.map(function(x) { return '<option value="' + x.t + '">' + x.t + '</option>'; }).join('');
+  fillSelect(document.getElementById('s-sel'), g.s);
 }
 
 document.getElementById('open').onclick = function() {
@@ -533,12 +556,10 @@ document.getElementById('open').onclick = function() {
   document.getElementById('mod-title').textContent = 'Новый инструмент';
   document.getElementById('grp-fields').style.display = 'block';
   document.getElementById('iss-field').style.display = 'block';
-  document.getElementById('g-sel').innerHTML = groups.map(function(x) { return '<option value="' + x.t + '">' + x.t + '</option>'; }).join('');
+  fillSelect(document.getElementById('g-sel'), groups);
   updSub();
-  document.getElementById('t-name').value = '';
-  document.getElementById('t-com').value = '';
-  document.getElementById('t-iss').value = '1';
-  document.getElementById('t-pic').value = '';
+  document.getElementById('t-name').value = ''; document.getElementById('t-com').value = '';
+  document.getElementById('t-iss').value = '1'; document.getElementById('t-pic').value = '';
   document.getElementById('prev').style.display = 'none';
   document.getElementById('mod').classList.add('on');
 };
@@ -568,12 +589,8 @@ document.getElementById('ok').onclick = async function() {
   }
 
   const newItem = {
-    id: 'id_' + Date.now(),
-    g: document.getElementById('g-sel').value,
-    s: document.getElementById('s-sel').value,
-    n: n, com: com,
-    iss: parseInt(document.getElementById('t-iss').value) || 0,
-    ret: 0, wt: '', pc: '', pic: pic
+    id: 'id_' + Date.now(), g: document.getElementById('g-sel').value, s: document.getElementById('s-sel').value,
+    n: n, com: com, iss: parseInt(document.getElementById('t-iss').value) || 0, ret: 0, wt: '', pc: '', pic: pic
   };
   items.push(newItem);
   draw();
@@ -587,3 +604,4 @@ fetchItems();
 </script>
 </body>
 </html>
+
